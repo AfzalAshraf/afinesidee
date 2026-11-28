@@ -24,7 +24,7 @@ your apps in one place (it needs Sidee running). You choose per app.
 | Phase | Feature |
 | --- | --- |
 | 1 | **Custom URL input** — paste any `http://` or `https://` address; only the URL *format* is validated, never the domain. Custom name, uploaded icon, or a built-in icon library. Saved to `~/.sidee/custom_apps.json`. A short trust warning is shown ("Make sure you trust this URL. It will be accessible from your TV.") but nothing is blocked. |
-| 1 | **Expanded catalog** — 35+ one-click apps in categories: Streaming, Music, Utilities, Media/NAS, Gaming, Productivity, plus the original Featured presets. Searchable. |
+| 1 | **Expanded catalog** — 32 one-click apps in 7 categories: Streaming, Music, Utilities, Media/NAS, Gaming, Productivity, plus the original Featured presets. Searchable. |
 | 2 | **Drag-and-drop tiles** — reorder, edit (name/URL/icon), delete. Order is persisted and synced. |
 | 2 | **Import / Export** — your whole setup (tiles, URLs, icons, dashboard layout, colours, widgets) in one JSON file. Merge or replace. |
 | 3 | **Custom dashboard generator** — a full-screen, dark, 1080p/4K-ready HTML page at `http://<computer-ip>:<port>/dashboard`. Large tiles, TV-remote navigation (arrows + Enter), clock/date/weather widgets, customisable accent colours. Installable as a single launcher tile. |
@@ -57,6 +57,9 @@ TV", and "Install dashboard as one tile" as separate actions.
 ---
 
 ## Install from the website
+
+**Live: <https://sidee-enhanced.vercel.app/>** — deployable copy of `website/index.html`
+(Vercel project `sidee-enhanced`, static, no build step, no functions).
 
 `website/index.html` is a single-file, dependency-free install page (no build step, no CDN, no
 analytics). Open it locally by double-clicking the file, or serve the folder:

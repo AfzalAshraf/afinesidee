@@ -5,11 +5,9 @@ name: Publish install site
 # is a byte-identical copy kept for the "deploy from a branch" fallback.
 
 on:
-  push:
-    branches: [main, 'arena/**']
-    paths:
-      - 'website/**'
-      - '.github/workflows/pages.yml'
+  # Manual only until Pages is enabled for the repository: creating the site
+  # needs an admin scope this token does not have, so push-triggered runs would
+  # fail red. The live site is published on Vercel (see README).
   workflow_dispatch:
 
 permissions:

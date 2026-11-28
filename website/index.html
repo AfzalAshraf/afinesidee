@@ -1,490 +1,303 @@
 <!doctype html>
-<html lang="en">
+<html lang='en'>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>Sidee Enhanced — install your TV's apps from your computer</title>
-<meta name="description" content="Sidee Enhanced is a free, open-source local dashboard that installs real launcher tiles on VIDAA TVs (Hisense, Toshiba, Sharp, NEC) over your own network. PIN-paired, no cloud, no telemetry.">
-<meta name="theme-color" content="#0b0d12">
-<meta property="og:title" content="Sidee Enhanced">
-<meta property="og:description" content="Install real launcher tiles on your VIDAA TV. Local-only, PIN-paired, MIT licensed.">
-<meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d12'/%3E%3Cpath d='M42 24c-2-4-6-6-11-6-7 0-12 3-12 8 0 6 6 7 12 8 6 1 13 3 13 10 0 6-6 10-14 10-7 0-12-2-15-7' stroke='%23ffe600' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name='description' content='Free, open-source dashboard that installs real launcher tiles on VIDAA TVs (Hisense, Toshiba, Sharp, NEC) over your own network. PIN-paired, no cloud, no telemetry.'>
+<meta name='theme-color' content='#0b0d12'>
+<meta property='og:title' content='Sidee Enhanced'>
+<meta property='og:description' content='Install real launcher tiles on your VIDAA TV. Local-only, PIN-paired, MIT licensed.'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230b0d12%22/%3E%3Cpath d=%22M42 24c-2-4-6-6-11-6-7 0-12 3-12 8 0 6 6 7 12 8 6 1 13 3 13 10 0 6-6 10-14 10-7 0-12-2-15-7%22 stroke=%22%23ffe600%22 stroke-width=%226%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E'>
 <style>
-  *,*::before,*::after{box-sizing:border-box}
-  :root{
-    --bg:#0b0d12; --panel:#11141c; --panel2:#161a24; --line:#232838;
-    --ink:#eef1f7; --muted:#9aa3b5; --dim:#6d768a;
-    --accent:#ffe600; --accent2:#7c5cff; --good:#39c07a; --warn:#f4c76a;
-    --r:16px; --max:1080px;
-  }
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;
-    -webkit-font-smoothing:antialiased}
-  a{color:var(--accent);text-decoration:none}
-  a:hover{text-decoration:underline}
-  code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    background:#1b2030;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-  .wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
-  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}
-
-  /* ---------- nav ---------- */
-  header.nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
-    background:rgba(11,13,18,.82);border-bottom:1px solid var(--line)}
-  header.nav .wrap{display:flex;align-items:center;gap:16px;height:62px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;color:var(--ink);font-size:17px}
-  .brand svg{width:26px;height:26px;flex:none}
-  .brand span{color:var(--muted);font-weight:500;font-size:13px;letter-spacing:.02em}
-  nav.links{margin-left:auto;display:flex;gap:22px;align-items:center}
-  nav.links a{color:var(--muted);font-size:14px}
-  nav.links a:hover{color:var(--ink);text-decoration:none}
-  @media(max-width:760px){nav.links a:not(.btn){display:none}}
-
-  /* ---------- buttons ---------- */
-  .btn{display:inline-flex;align-items:center;gap:9px;border-radius:11px;padding:12px 18px;
-    font-weight:700;font-size:14.5px;border:1px solid var(--line);background:var(--panel2);
-    color:var(--ink);cursor:pointer;transition:transform .12s ease,border-color .12s,background .12s}
-  .btn:hover{text-decoration:none;transform:translateY(-1px);border-color:#3a4256}
-  .btn.primary{background:var(--accent);color:#12140b;border-color:var(--accent)}
-  .btn.primary:hover{background:#fff04d}
-  .btn.ghost{background:transparent}
-  .btn.sm{padding:8px 13px;font-size:13px;border-radius:9px}
-  .btn:focus-visible,summary:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
-
-  /* ---------- hero ---------- */
-  .hero{position:relative;overflow:hidden;padding:64px 0 20px}
-  .hero::before{content:"";position:absolute;inset:-30% 40% auto -10%;height:520px;
-    background:radial-gradient(closest-side,rgba(255,230,0,.13),transparent 70%);
-    filter:blur(10px);pointer-events:none}
-  .hero::after{content:"";position:absolute;inset:auto -10% -40% 45%;height:520px;
-    background:radial-gradient(closest-side,rgba(124,92,255,.16),transparent 70%);pointer-events:none}
-  .hero .wrap{position:relative}
-  .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-  .pill{font-size:12px;color:var(--muted);border:1px solid var(--line);background:var(--panel);
-    border-radius:100px;padding:5px 11px;display:inline-flex;gap:6px;align-items:center}
-  .pill b{color:var(--ink);font-weight:600}
-  .pill.good{color:var(--good);border-color:rgba(57,192,122,.35);background:rgba(57,192,122,.08)}
-  h1{font-size:clamp(32px,5.2vw,54px);line-height:1.06;letter-spacing:-.035em;margin:0 0 18px;font-weight:850}
-  h1 em{font-style:normal;color:var(--accent)}
-  .lede{font-size:clamp(16px,2.1vw,19px);color:var(--muted);max-width:60ch;margin:0 0 28px}
-  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-  .cta small{color:var(--dim);font-size:12.5px}
-  .meta-row{display:flex;flex-wrap:wrap;gap:18px;margin-top:26px;color:var(--dim);font-size:13px}
-  .meta-row b{color:var(--ink);font-weight:600}
-
-  /* ---------- tv mockup ---------- */
-  .tvmock{margin:46px 0 10px;border-radius:22px;padding:12px;background:
-    linear-gradient(160deg,#20242f,#0d1016);border:1px solid #2b3142;
-    box-shadow:0 40px 80px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05)}
-  .tvscreen{border-radius:14px;background:radial-gradient(120% 120% at 15% 0%,#151a26,#0a0c11 70%);
-    padding:18px;border:1px solid #1c2130;overflow:hidden}
-  .tvtop{display:flex;align-items:center;gap:14px;color:#cfd5e2;font-size:13px;margin-bottom:16px}
-  .tvtop .clock{font-weight:700;font-size:15px;color:#fff;letter-spacing:.02em}
-  .tvtop .date{color:#8f98aa;font-size:12px}
-  .tvtop .spacer{flex:1}
-  .tvtop .w{color:#f4c76a;font-size:12px}
-  .tvgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  @media(max-width:640px){.tvgrid{grid-template-columns:repeat(2,1fr)}}
-  .tile{aspect-ratio:16/10;border-radius:11px;background:#141925;border:1px solid #202636;
-    display:flex;flex-direction:column;justify-content:flex-end;padding:9px;position:relative;
-    font-size:11.5px;color:#dbe1ee;font-weight:600}
-  .tile .emoji{position:absolute;top:50%;left:50%;transform:translate(-50%,-62%);font-size:24px;opacity:.95}
-  .tile.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,230,0,.28),0 0 34px -8px rgba(255,230,0,.45)}
-  .tile .badge{position:absolute;top:6px;right:6px;font-size:8px;letter-spacing:.06em;
-    text-transform:uppercase;color:#0d0f14;background:var(--accent);border-radius:4px;padding:2px 4px;font-weight:800}
-  .tile .badge.purple{background:#7c5cff;color:#fff}
-  .tile .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tvhint{margin-top:14px;text-align:center;color:#6f788b;font-size:11.5px}
-  .tvmock figcaption{text-align:center;color:var(--dim);font-size:12px;margin-top:12px}
-
-  /* ---------- sections ---------- */
-  section{padding:58px 0}
-  section.tight{padding:34px 0}
-  h2{font-size:clamp(22px,3.2vw,30px);letter-spacing:-.02em;margin:0 0 10px;font-weight:800}
-  .sub{color:var(--muted);max-width:66ch;margin:0 0 28px}
-  .grid{display:grid;gap:14px}
-  .g3{grid-template-columns:repeat(3,1fr)}
-  .g2{grid-template-columns:repeat(2,1fr)}
-  @media(max-width:860px){.g3{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:620px){.g3,.g2{grid-template-columns:1fr}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
-  .card h3{margin:0 0 6px;font-size:15.5px;letter-spacing:-.01em}
-  .card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
-  .card .ico{font-size:19px;margin-bottom:10px;display:block}
-  .card code{font-size:12px}
-
-  /* ---------- install ---------- */
-  .installer{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
-  @media(max-width:900px){.installer{grid-template-columns:1fr}}
-  .dl{background:linear-gradient(150deg,#1a1f2c,#12151d);border:1px solid #2a3143;
-    border-radius:var(--r);padding:22px}
-  .dl h3{margin:0 0 4px;font-size:18px}
-  .dl .req{color:var(--dim);font-size:12.5px;margin:0 0 16px}
-  .dl .btn{width:100%;justify-content:center;font-size:15px;padding:14px}
-  .hash{margin-top:14px;font:11.5px/1.5 ui-monospace,Menlo,monospace;color:var(--dim);
-    word-break:break-all;background:#0d1017;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
-  .hash b{color:var(--muted);display:block;font-family:inherit;letter-spacing:.04em;
-    text-transform:uppercase;font-size:10px;margin-bottom:3px}
-  .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-  .tab{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:9px;
-    padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer}
-  .tab[aria-selected="true"]{background:var(--panel2);color:var(--ink);border-color:#3a4256}
-  .steps{counter-reset:s;list-style:none;margin:0;padding:0}
-  .steps li{position:relative;padding:0 0 16px 38px;color:var(--muted);font-size:14px}
-  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:-1px;
-    width:24px;height:24px;border-radius:50%;background:#1e2432;border:1px solid #2d3446;
-    color:var(--accent);font-size:12px;font-weight:800;display:grid;place-items:center}
-  .steps li b{color:var(--ink)}
-  .steps li:last-child{padding-bottom:0}
-  .steps code{display:inline-block;margin:6px 0 0}
-  .cmd{display:flex;align-items:center;gap:8px;background:#0d1017;border:1px solid var(--line);
-    border-radius:9px;padding:9px 11px;margin-top:8px;overflow:auto}
-  .cmd code{background:none;border:none;padding:0;font-size:12.5px;white-space:pre;color:#cfd6e6}
-  .cmd button{margin-left:auto;flex:none;background:#1c2230;border:1px solid #2c3446;color:var(--muted);
-    border-radius:7px;font-size:11px;padding:4px 8px;cursor:pointer}
-  .cmd button:hover{color:var(--ink)}
-  .note{border-left:3px solid var(--warn);background:rgba(244,199,106,.07);border-radius:0 10px 10px 0;
-    padding:12px 14px;font-size:13px;color:#e4d9bd;margin:16px 0 0}
-  .note b{color:var(--warn)}
-
-  /* ---------- faq ---------- */
-  details{border:1px solid var(--line);background:var(--panel);border-radius:12px;
-    padding:14px 16px;margin-bottom:10px}
-  details[open]{background:var(--panel2)}
-  summary{cursor:pointer;font-weight:650;font-size:14.5px;list-style:none;display:flex;gap:10px;align-items:flex-start}
-  summary::-webkit-details-marker{display:none}
-  summary::before{content:"＋";color:var(--accent);font-weight:800;font-size:13px;line-height:1.7}
-  details[open] summary::before{content:"－"}
-  details p{color:var(--muted);font-size:13.5px;margin:10px 0 0 24px}
-  details p:first-of-type{margin-top:10px}
-  details ul{margin:8px 0 0 24px;padding-left:16px;color:var(--muted);font-size:13.5px}
-  details li{margin-bottom:5px}
-
-  /* ---------- footer ---------- */
-  footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);font-size:13px}
-  footer .wrap{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
-  footer .spacer{flex:1}
-  footer a{color:var(--muted)}
-  .skip{position:absolute;left:-9999px}
-  .skip:focus{left:12px;top:12px;z-index:50;background:var(--accent);color:#000;padding:8px 12px;border-radius:8px}
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#0b0d12;--panel:#11141c;--panel2:#161a24;--line:#232838;--ink:#eef1f7;--muted:#9aa3b5;--dim:#6d768a;--accent:#ffe600;--accent2:#7c5cff;--good:#39c07a;--warn:#f4c76a}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+code{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#1b2030;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:9;background:rgba(11,13,18,.87);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;color:var(--ink);font-size:17px}
+.brand svg{width:25px;height:25px}
+.brand i{font-style:normal;color:var(--muted);font-weight:500;font-size:13px}
+nav{margin-left:auto;display:flex;gap:18px;align-items:center;font-size:14px}
+nav a{color:var(--muted)}nav a:hover{color:var(--ink);text-decoration:none}
+@media(max-width:700px){nav a.hide{display:none}}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:11px;padding:12px 18px;font-weight:700;font-size:14.5px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);transition:transform .12s,border-color .12s}
+.btn:hover{text-decoration:none;transform:translateY(-1px);border-color:#3a4256}
+.btn.primary{background:var(--accent);color:#12140b;border-color:var(--accent)}
+.btn.primary:hover{background:#fff04d}
+.btn.sm{padding:8px 13px;font-size:13px}
+.hero{padding:56px 0 8px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);background:var(--panel);border-radius:100px;padding:5px 11px}
+.pill.good{color:var(--good);border-color:rgba(57,192,122,.35);background:rgba(57,192,122,.08)}
+h1{font-size:clamp(31px,5vw,50px);line-height:1.07;letter-spacing:-.035em;margin:0 0 16px;font-weight:850}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{font-size:clamp(16px,2vw,18px);color:var(--muted);max-width:58ch;margin:0 0 24px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cta small{color:var(--dim);font-size:12.5px}
+.meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:22px;color:var(--dim);font-size:13px}
+.meta b{color:var(--ink)}
+.tv{margin-top:34px;border-radius:16px;padding:11px;background:linear-gradient(160deg,#20242f,#0d1016);border:1px solid #2b3142}
+.screen{border-radius:11px;background:radial-gradient(120% 120% at 15% 0%,#151a26,#0a0c11 70%);padding:14px;border:1px solid #1c2130}
+.bar{display:flex;gap:12px;font-size:12px;color:#cfd5e2;margin-bottom:12px}
+.bar .c{font-weight:700;font-size:14px;color:#fff}
+.bar .d{color:#8f98aa;font-size:11.5px}.bar .s{flex:1}.bar .w{color:#f4c76a;font-size:11.5px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:620px){.grid{grid-template-columns:repeat(2,1fr)}}
+.tile{aspect-ratio:16/9;border-radius:9px;background:#141925;border:1px solid #202636;display:flex;align-items:flex-end;padding:7px;font-size:10.5px;color:#dbe1ee;font-weight:600;position:relative}
+.tile b{position:absolute;top:50%;left:50%;transform:translate(-50%,-62%);font-size:20px;font-weight:400}
+.tile.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,230,0,.26)}
+.screen em{display:block;text-align:center;color:#6f788b;font-size:11px;font-style:normal;margin-top:10px}
+section{padding:48px 0}section.tight{padding:28px 0}
+h2{font-size:clamp(21px,3vw,28px);letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+.sub{color:var(--muted);max-width:64ch;margin:0 0 22px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600;margin:0 0 8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}
+.card h3{margin:0 0 6px;font-size:15px}
+.card p{margin:0;color:var(--muted);font-size:13.5px}
+.dl{background:linear-gradient(150deg,#1a1f2c,#12151d);border:1px solid #2a3143;border-radius:15px;padding:20px}
+.dl h3{margin:0 0 4px;font-size:17px}
+.dl .req{color:var(--dim);font-size:12.5px;margin:0 0 14px}
+.dl .btn{width:100%;justify-content:center;font-size:15px;padding:14px}
+.inside{margin-top:12px;font-size:11.5px;color:var(--dim);background:#0d1017;border:1px solid var(--line);border-radius:9px;padding:9px 11px;line-height:1.6}
+.inside b{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-size:10px;margin-bottom:3px}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0}
+.steps li{position:relative;padding:0 0 14px 36px;color:var(--muted);font-size:13.5px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:-1px;width:23px;height:23px;border-radius:50%;background:#1e2432;border:1px solid #2d3446;color:var(--accent);font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.steps li b{color:var(--ink)}
+.steps li:last-child{padding-bottom:0}
+.note{border-left:3px solid var(--warn);background:rgba(244,199,106,.07);border-radius:0 10px 10px 0;padding:11px 13px;font-size:12.5px;color:#e4d9bd;margin:14px 0 0}
+.note b{color:var(--warn)}
+.alt{border-left:3px solid var(--accent2);background:rgba(124,92,255,.09);border-radius:0 10px 10px 0;padding:11px 13px;font-size:12.5px;color:#dcd7f5;margin:14px 0 0}
+.alt b{color:#b6a6ff}
+ul.feat{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:700px){ul.feat{grid-template-columns:1fr}}
+ul.feat li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:13.5px;color:var(--muted)}
+ul.feat li b{color:var(--ink);display:block;margin-bottom:2px;font-size:14px}
+details{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px 15px;margin-bottom:9px}
+details[open]{background:var(--panel2)}
+summary{cursor:pointer;font-weight:650;font-size:14px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'＋  ';color:var(--accent);font-weight:800}
+details[open] summary::before{content:'－  '}
+details p,details ul{color:var(--muted);font-size:13px;margin:9px 0 0}
+details ul{padding-left:18px}
+footer{border-top:1px solid var(--line);padding:28px 0 42px;color:var(--dim);font-size:12.5px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:15px;align-items:center}
+footer .s{flex:1}
+footer a{color:var(--muted)}
 </style>
 </head>
 <body>
-<a class="skip" href="#install">Skip to install</a>
 
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="Sidee Enhanced home">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="14" fill="#11141c" stroke="#232838"/>
-        <path d="M42 24c-2-4-6-6-11-6-7 0-12 3-12 8 0 6 6 7 12 8 6 1 13 3 13 10 0 6-6 10-14 10-7 0-12-2-15-7"
-              stroke="#ffe600" stroke-width="6" fill="none" stroke-linecap="round"/>
-      </svg>
-      Sidee <span>Enhanced</span>
+<header>
+  <div class='wrap'>
+    <a class='brand' href='#top'>
+      <svg viewBox='0 0 64 64' aria-hidden='true'><rect width='64' height='64' rx='14' fill='#11141c' stroke='#232838'/><path d='M42 24c-2-4-6-6-11-6-7 0-12 3-12 8 0 6 6 7 12 8 6 1 13 3 13 10 0 6-6 10-14 10-7 0-12-2-15-7' stroke='#ffe600' stroke-width='6' fill='none' stroke-linecap='round'/></svg>
+      Sidee <i>Enhanced</i>
     </a>
-    <nav class="links" aria-label="Sections">
-      <a href="#features">Features</a>
-      <a href="#install">Install</a>
-      <a href="#faq">Problems</a>
-      <a href="https://github.com/AfzalAshraf/afinesidee" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a class="btn primary sm" href="#install">Download</a>
+    <nav>
+      <a class='hide' href='#features'>Features</a>
+      <a class='hide' href='#faq'>Problems</a>
+      <a class='hide' href='https://github.com/AfzalAshraf/afinesidee'>GitHub</a>
+      <a class='btn primary sm' href='#install'>Download</a>
     </nav>
   </div>
 </header>
 
-<main id="top">
-  <section class="hero">
-    <div class="wrap">
-      <div class="pill-row">
-        <span class="pill good">● Free &amp; open source · MIT</span>
-        <span class="pill"><b>Windows</b> now</span>
-        <span class="pill">Hisense · Toshiba · Sharp · NEC</span>
-        <span class="pill">No cloud · No telemetry</span>
+<main id='top'>
+  <section class='hero'>
+    <div class='wrap'>
+      <div class='pills'>
+        <span class='pill good'>● Free &amp; open source · MIT</span>
+        <span class='pill'>Windows</span>
+        <span class='pill'>Hisense · Toshiba · Sharp · NEC</span>
+        <span class='pill'>No cloud · No telemetry</span>
       </div>
-
       <h1>Your TV's launcher,<br><em>controlled from your computer.</em></h1>
-      <p class="lede">
-        Sidee Enhanced turns any VIDAA TV into a dashboard of your own apps. Add a website,
-        a Plex or Jellyfin server, your Home Assistant, even a folder of films on this PC —
-        then push each one to the TV as a real launcher tile that keeps working after
-        you close the laptop.
-      </p>
-
-      <div class="cta">
-        <a class="btn primary" href="https://github.com/AfzalAshraf/afinesidee/archive/refs/tags/v1.0.0.zip">
-          <span aria-hidden="true">⬇</span> Download for Windows
-        </a>
-        <a class="btn ghost" href="#install">macOS &amp; from source</a>
-        <small>1.2 MB · no account · runs on your own network</small>
+      <p class='lede'>Sidee Enhanced turns a VIDAA TV into a dashboard of your own apps. Add a website,
+        a Plex or Jellyfin server, your Home Assistant, even a folder of films on this PC — then push
+        each one to the TV as a real launcher tile that keeps working after you close the laptop.</p>
+      <div class='cta'>
+        <a class='btn primary' href='https://github.com/AfzalAshraf/afinesidee/archive/refs/tags/v1.0.0.zip'>⬇ Download for Windows</a>
+        <a class='btn' href='#install'>macOS &amp; from source</a>
+        <small>1.2 MB · no account · your own network</small>
       </div>
-
-      <p style="margin:14px 0 0;color:var(--dim);font-size:12.5px">
-        Download is the tagged source archive generated by GitHub —
-        <a href="https://github.com/AfzalAshraf/afinesidee/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">release notes &amp; checksums ↗</a>
-      </p>
-
-      <div class="meta-row">
+      <div class='meta'>
         <span><b>32</b> curated apps in 7 categories</span>
-        <span><b>Any</b> URL, any domain</span>
+        <span><b>Any</b> URL, no domain blocking</span>
         <span><b>4-digit</b> PIN pairing</span>
         <span><b>0</b> clouds in the middle</span>
       </div>
 
-      <figure class="tvmock" aria-label="Sketch of the generated TV dashboard">
-        <div class="tvscreen">
-          <div class="tvtop">
-            <span class="clock">20:41</span><span class="date">Monday 3 November</span>
-            <span class="spacer"></span><span class="w">☀ 28°C · Sunny</span>
+      <div class='tv'>
+        <div class='screen'>
+          <div class='bar'><span class='c'>20:41</span><span class='d'>Monday 3 November</span><span class='s'></span><span class='w'>☀ 28°C</span></div>
+          <div class='grid'>
+            <div class='tile sel'><b>▶</b><span>YouTube</span></div>
+            <div class='tile'><b>🎬</b><span>Flicx</span></div>
+            <div class='tile'><b>🍿</b><span>Stremio</span></div>
+            <div class='tile'><b>🎞️</b><span>Jellyfin</span></div>
+            <div class='tile'><b>📺</b><span>Plex</span></div>
+            <div class='tile'><b>🏠</b><span>Home Assistant</span></div>
+            <div class='tile'><b>🎵</b><span>Spotify</span></div>
+            <div class='tile'><b>🗂️</b><span>My Media</span></div>
           </div>
-          <div class="tvgrid">
-            <div class="tile sel"><span class="badge">TV</span><span class="emoji">▶️</span><span class="nm">YouTube</span></div>
-            <div class="tile"><span class="badge purple">mirror</span><span class="emoji">🎬</span><span class="nm">Flicx</span></div>
-            <div class="tile"><span class="emoji">🍿</span><span class="nm">Stremio</span></div>
-            <div class="tile"><span class="emoji">🎞️</span><span class="nm">Jellyfin</span></div>
-            <div class="tile"><span class="emoji">📺</span><span class="nm">Plex</span></div>
-            <div class="tile"><span class="emoji">🏠</span><span class="nm">Home Assistant</span></div>
-            <div class="tile"><span class="emoji">🎵</span><span class="nm">Spotify</span></div>
-            <div class="tile"><span class="emoji">🗂️</span><span class="nm">My Media</span></div>
-          </div>
-          <div class="tvhint">◀ ▶ ▲ ▼ move · OK open · the tile with the yellow ring is selected</div>
+          <em>◀ ▶ ▲ ▼ move · OK open</em>
         </div>
-        <figcaption>The generated <code>/dashboard</code> — arrow keys and Enter, 1080p and 4K.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="features">
-    <div class="wrap">
-      <p class="eyebrow">What it does</p>
-      <h2>Tiles on the TV. Control on the PC.</h2>
-      <p class="sub">Everything runs on your machine and talks only to your TV. Nothing is uploaded
-        anywhere, and there is no account to create.</p>
-
-      <div class="grid g3">
-        <div class="card"><span class="ico" aria-hidden="true">📲</span>
-          <h3>Real TV tiles, not bookmarks in a list</h3>
-          <p>Each app is installed over MQTT/TLS on port 36669 as an actual VIDAA launcher entry.
-             It stays on the TV and still works when Sidee and your computer are switched off.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">🔗</span>
-          <h3>Any website, any domain</h3>
-          <p>Paste a URL and Sidee fetches the site's own name and icon for the tile. No allowlists,
-             no blocked domains — you get a plain “make sure you trust this URL” warning and move on.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">🖥️</span>
-          <h3>A TV dashboard that isn't a mouse page</h3>
-          <p>Full-screen <code>/dashboard</code> with a clock, date, optional weather and a grid sized
-             for 1080p and 4K. Arrow keys plus Enter, no cursor needed.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">🎞️</span>
-          <h3>Play films straight from this PC</h3>
-          <p>Point Sidee at a folder of MP4/MKV/WebM files. It serves them with seekable streaming
-             and picks up matching <code>.srt</code> subtitles automatically.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">🕹️</span>
-          <h3>Honest about remotes</h3>
-          <p>Every tile says whether it works with a D-pad or needs a pointer, and you can give an app
-             a separate TV-friendly address — like <code>youtube.com/tv</code> for YouTube.</p></div>
-        <div class="card"><span class="ico" aria-hidden="true">🔒</span>
-          <h3>Local, private, boring on purpose</h3>
-          <p>PIN pairing with your TV, an access key on the dashboard URL, and no telemetry, no
-             analytics, no cloud service. State lives in <code>~/.sidee</code> and exports to one JSON file.</p></div>
       </div>
+      <p class='sub' style='margin:10px 0 0;font-size:12px;color:var(--dim);text-align:center'>The generated
+        <code>/dashboard</code> — arrow keys and Enter, 1080p and 4K.</p>
     </div>
   </section>
 
-  <section id="install" class="tight">
-    <div class="wrap">
-      <p class="eyebrow">Install</p>
+  <section id='install' class='tight'>
+    <div class='wrap'>
+      <p class='eyebrow'>Install</p>
       <h2>Three steps, about two minutes</h2>
-      <p class="sub">You need this computer and the TV on the same network. Sidee asks the TV for a
-         PIN before it is allowed to install anything.</p>
-
-      <div class="installer">
-        <div class="dl">
+      <p class='sub'>This computer and the TV must be on the same network. Sidee asks the TV for a PIN
+        before it is allowed to install anything.</p>
+      <div class='cols'>
+        <div class='dl'>
           <h3>Windows 10 / 11</h3>
-          <p class="req">64-bit · no Python install · no admin rights</p>
-          <a class="btn primary" href="https://github.com/AfzalAshraf/afinesidee/archive/refs/tags/v1.0.0.zip">
-            <span aria-hidden="true">⬇</span> Download sidee-windows.zip
-          </a>
-          <div class="hash"><b>What's inside</b>sidee.py · start-windows.bat · core/ · assets/ ·
+          <p class='req'>64-bit · no Python install · no admin rights</p>
+          <a class='btn primary' href='https://github.com/AfzalAshraf/afinesidee/archive/refs/tags/v1.0.0.zip'>⬇ Download sidee-1.0.0.zip</a>
+          <div class='inside'><b>What's inside</b>sidee.py · start-windows.bat · core/ · assets/ ·
             32 catalog apps · MIT licence. Extract it first, then double-click the .bat.</div>
-          <div class="note"><b>Run the .bat, not the .ps1.</b> Double-click
-            <code>start-windows.bat</code>. Running <code>start-windows.ps1</code> directly makes
-            Windows complain it “is not digitally signed” — that is the script policy, not a broken
-            download. <a href="#faq">Fix</a></div>
+          <div class='note'><b>Run the .bat, not the .ps1.</b> Launching <code>start-windows.ps1</code>
+            directly makes Windows say it “is not digitally signed”. That is the script policy, not a
+            broken download — see the fix below.</div>
+          <p style='margin:12px 0 0;color:var(--dim);font-size:12px'>The download is the tagged archive
+            built by GitHub · <a href='https://github.com/AfzalAshraf/afinesidee/releases/tag/v1.0.0'>release notes ↗</a></p>
         </div>
-
-        <div class="card" style="background:var(--panel2)">
-          <div class="tabs" role="tablist" aria-label="Install instructions">
-            <button class="tab" role="tab" id="tab-win" aria-selected="true" aria-controls="pane-win">Windows</button>
-            <button class="tab" role="tab" id="tab-mac" aria-selected="false" aria-controls="pane-mac">macOS</button>
-            <button class="tab" role="tab" id="tab-src" aria-selected="false" aria-controls="pane-src">From source</button>
-          </div>
-
-          <div id="pane-win" role="tabpanel" aria-labelledby="tab-win">
-            <ol class="steps">
-              <li><b>Download and extract</b> the ZIP somewhere permanent, for example
-                <code>C:\Sidee</code>. Don't run it from inside the ZIP.</li>
-              <li><b>Double-click <code>start-windows.bat</code>.</b> The first launch fetches a
-                private, checksum-verified Python runtime, then opens the console in your browser.</li>
-              <li><b>Pair the TV:</b> Find TV → Request code → type the 4-digit PIN from the screen.
-                Then add your first apps and press <b>Install on TV</b>.</li>
-            </ol>
-          </div>
-
-          <div id="pane-mac" role="tabpanel" aria-labelledby="tab-mac" hidden>
-            <ol class="steps">
-              <li><b>A signed macOS build isn't published yet</b> — until it is, run Sidee from
-                source with the steps in the next tab. Everything except the app icon works the same.</li>
-              <li><b>Allow local network access</b> when macOS asks, otherwise TV discovery and
-                pairing are silently blocked.</li>
-              <li><b>Diagnostics</b> live in <code>~/Library/Logs/Sidee/sidee.log</code> if something
-                refuses to connect.</li>
-            </ol>
-          </div>
-
-          <div id="pane-src" role="tabpanel" aria-labelledby="tab-src" hidden>
-            <ol class="steps">
-              <li><b>Install Python 3.9+</b> and the one dependency.
-                <span class="cmd"><code>python3 -m pip install paho-mqtt</code><button data-copy>Copy</button></span></li>
-              <li><b>Get Sidee and start it.</b>
-                <span class="cmd"><code>git clone https://github.com/AfzalAshraf/afinesidee.git &amp;&amp; cd afinesidee &amp;&amp; python3 sidee.py</code><button data-copy>Copy</button></span></li>
-              <li><b>Open the printed link</b> in your browser. It includes a private access key —
-                keep it to yourself; everything else on the network gets a 403.</li>
-            </ol>
-          </div>
-
-          <div class="note" style="border-color:var(--accent2);background:rgba(124,92,255,.09);color:#dcd7f5">
-            <b style="color:#b6a6ff">After pairing</b> · the tile buttons install each app on the TV.
-            Add <code>~/.sidee</code> backups to your normal backup routine, or use
-            <b>Settings → Export</b> to keep the whole setup in one JSON file.
-          </div>
+        <div class='card'>
+          <h3 style='margin-bottom:12px'>Steps</h3>
+          <ol class='steps'>
+            <li><b>Download and extract</b> the ZIP somewhere permanent, for example
+              <code>C:\Sidee</code>. Don't run it from inside the ZIP.</li>
+            <li><b>Double-click <code>start-windows.bat</code>.</b> The first launch fetches a private,
+              checksum-verified Python runtime, then opens the console in your browser.</li>
+            <li><b>Pair the TV:</b> Find TV → Request code → type the 4-digit PIN shown on the screen.
+              Then add apps and press <b>Install on TV</b>.</li>
+          </ol>
+          <div class='alt'><b>macOS</b> — a signed build isn't published yet. Install Python 3.9+,
+            run <code>python3 -m pip install paho-mqtt</code>, then <code>python3 sidee.py</code> in the
+            extracted folder, and allow local network access when macOS asks.</div>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="faq">
-    <div class="wrap">
-      <p class="eyebrow">When something looks broken</p>
+  <section id='features'>
+    <div class='wrap'>
+      <p class='eyebrow'>What it does</p>
+      <h2>Tiles on the TV. Control on the PC.</h2>
+      <p class='sub'>Everything runs on your machine and talks only to your TV. Nothing is uploaded,
+        and there is no account to create.</p>
+      <ul class='feat'>
+        <li><b>📲 Real TV tiles</b>Installed over MQTT/TLS on port 36669 as actual VIDAA launcher
+          entries — they stay on the TV and work when this PC is off.</li>
+        <li><b>🔗 Any website</b>Paste a URL and Sidee fetches the site's own name and icon. No
+          allowlists, no blocked domains.</li>
+        <li><b>🖥️ A TV dashboard</b>Full-screen <code>/dashboard</code> with clock, date, optional
+          weather and a grid sized for 1080p and 4K — arrows, no cursor.</li>
+        <li><b>🎞️ Films from this PC</b>Point it at MP4/MKV/WebM folders; seekable streaming with
+          matching <code>.srt</code> subtitles.</li>
+        <li><b>🕹️ Honest about remotes</b>Every tile says D-pad or needs-pointer, and an app can have
+          its own TV-friendly address like <code>youtube.com/tv</code>.</li>
+        <li><b>🔒 Local and private</b>PIN pairing, an access key on the dashboard URL, no analytics.
+          State lives in <code>~/.sidee</code> and exports to one JSON file.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id='faq'>
+    <div class='wrap'>
+      <p class='eyebrow'>When something looks broken</p>
       <h2>The five things people actually hit</h2>
-      <p class="sub">All of these are expected behaviour rather than bugs — here is what to do about each.</p>
+      <p class='sub'>All of these are expected behaviour rather than bugs.</p>
 
       <details open>
         <summary>“start-windows.ps1 is not digitally signed”</summary>
-        <p>You launched the PowerShell script directly. Windows only allows scripts whose publisher it
-           trusts, so an unsigned one is refused under the default policy.</p>
-        <p>Use the batch file instead — it applies the bypass to that single launch without changing
-           anything on your machine:</p>
-        <p><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Sidee\start-windows.ps1"</code></p>
+        <p>You launched the PowerShell script directly; Windows only allows scripts it trusts. Use the
+          batch file, which applies the bypass to that one launch without changing your machine:</p>
+        <p><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Sidee\start-windows.ps1</code></p>
         <ul>
           <li>Simplest: double-click <code>start-windows.bat</code>.</li>
-          <li>From a ZIP that Windows marked as downloaded: <code>Get-ChildItem C:\Sidee -Recurse -File | Unblock-File</code></li>
-          <li>Locked down by Group Policy? Install Python 3.9+ and run <code>python sidee.py</code> — a native program is not subject to script policy.</li>
+          <li>From a ZIP Windows marked as downloaded: <code>Get-ChildItem C:\Sidee -Recurse -File | Unblock-File</code></li>
+          <li>Locked down by Group Policy? Install Python 3.9+ and run <code>python sidee.py</code>.</li>
         </ul>
       </details>
 
       <details>
         <summary>“YouTube opens on the TV but I can't click anything inside it”</summary>
-        <p>A TV remote is a D-pad, not a mouse. YouTube, Netflix and most normal websites are desktop
-           pages that expect clicks, so they load but nothing responds.</p>
+        <p>A TV remote is a D-pad, not a mouse. YouTube, Netflix and most websites are desktop pages
+          that expect clicks, so they load but nothing responds.</p>
         <ul>
-          <li>Give the app a <b>TV-friendly URL</b>: <code>https://www.youtube.com/tv</code> works with arrow keys. Your PC keeps the normal address.</li>
-          <li>Tiles are labelled <b>🕹 D-pad OK</b>, <b>📺 TV link</b> or <b>🖱 needs pointer</b> before you install them.</li>
-          <li>Some VIDAA firmwares have a pointer/mouse mode in the browser; others don't.</li>
-          <li>Sidee itself contains no ad blocker and no ads — if a page misbehaves inside Brave or uBlock on your PC, that is a different, browser-side problem.</li>
+          <li>Give the app a <b>TV-friendly URL</b>: <code>https://www.youtube.com/tv</code> works with arrows; your PC keeps the normal address.</li>
+          <li>Tiles are labelled <b>🕹 D-pad OK</b>, <b>📺 TV link</b> or <b>🖱 needs pointer</b> before you install.</li>
+          <li>Sidee has no ad blocker and no ads — if a page misbehaves inside Brave or uBlock on your PC, that is browser-side.</li>
         </ul>
       </details>
 
       <details>
         <summary>My TV isn't found</summary>
-        <p>Discovery needs both devices on the same subnet, with the TV awake. A guest network, a VPN
-           or a firewall blocking broadcast traffic will hide it.</p>
+        <p>Discovery needs both devices on the same subnet with the TV awake. A guest network, a VPN or
+          a firewall blocking broadcast traffic will hide it.</p>
         <ul>
           <li>Enter the TV's IP manually — Sidee checks that it answers on port 36669.</li>
           <li>Manual entry is not a bypass: the TV still has to show you a PIN.</li>
-          <li>Some sets only respond once they are fully booted, so wait a few seconds after switching on.</li>
         </ul>
       </details>
 
       <details>
         <summary>The first launch is slow, or fails offline</summary>
         <p>On first run Sidee downloads a pinned Python runtime and <code>paho-mqtt</code> from
-           python.org and files.pythonhosted.org, verifying SHA-256. Later launches reuse it.</p>
-        <ul>
-          <li>An offline PC, or a proxy blocking those hosts, will fail setup — allow them once.</li>
-          <li>No admin rights and no system-wide Python are needed.</li>
-        </ul>
+          python.org and files.pythonhosted.org, verifying SHA-256, then reuses it. A proxy that blocks
+          those hosts will fail setup — allow them once.</p>
       </details>
 
       <details>
         <summary>An app appears twice in my list</summary>
-        <p>Tiles that share a VIDAA app id fight over one launcher slot. Sidee now collapses duplicates
-           when importing, preferring the entry that is already installed on the TV, and re-adding a
-           catalog app updates the existing tile instead of creating a second one.</p>
+        <p>Tiles sharing a VIDAA app id fight over one launcher slot. Sidee collapses duplicates on
+          import (preferring the installed one) and updating a catalog app patches the existing tile
+          instead of adding a second.</p>
       </details>
     </div>
   </section>
 
-  <section class="tight" id="privacy">
-    <div class="wrap">
-      <div class="card" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
-        <span class="ico" style="margin:0;font-size:24px" aria-hidden="true">🛡️</span>
-        <div style="flex:1;min-width:240px">
-          <h3 style="margin-bottom:4px">No telemetry. No accounts. MIT licensed.</h3>
-          <p>Sidee talks to your TV on your LAN and to nothing else. There is no analytics endpoint, no
-             update ping and no licence server. A tile you install stays on the TV, and your app list and
-             settings stay in a folder on your own disk.</p>
+  <section class='tight'>
+    <div class='wrap'>
+      <div class='card' style='display:flex;gap:14px;flex-wrap:wrap;align-items:center'>
+        <span style='font-size:22px'>🛡️</span>
+        <div style='flex:1;min-width:240px'>
+          <h3 style='margin-bottom:4px'>No telemetry. No accounts. MIT licensed.</h3>
+          <p>Sidee talks to your TV on your LAN and to nothing else — no analytics endpoint, no update
+            ping, no licence server. Your app list and settings stay on your own disk.</p>
         </div>
-        <a class="btn ghost sm" href="https://github.com/AfzalAshraf/afinesidee" target="_blank" rel="noopener noreferrer">Read the source ↗</a>
+        <a class='btn sm' href='https://github.com/AfzalAshraf/afinesidee'>Read the source ↗</a>
       </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <span>Sidee Enhanced 1.0.0 · MIT</span>
-    <span class="spacer"></span>
-    <a href="https://github.com/AfzalAshraf/afinesidee" target="_blank" rel="noopener noreferrer">GitHub</a>
-    <a href="https://github.com/AfzalAshraf/afinesidee#readme" target="_blank" rel="noopener noreferrer">Docs</a>
-    <a href="https://github.com/Empi9245/Sidee" target="_blank" rel="noopener noreferrer">Original Sidee</a>
-    <a href="#install">Install</a>
+  <div class='wrap'>
+    <span>Sidee Enhanced 1.0.0 · MIT</span><span class='s'></span>
+    <a href='https://github.com/AfzalAshraf/afinesidee'>GitHub</a>
+    <a href='https://github.com/AfzalAshraf/afinesidee#readme'>Docs</a>
+    <a href='https://github.com/Empi9245/Sidee'>Original Sidee</a>
+    <a href='#install'>Install</a>
   </div>
-  <div class="wrap" style="margin-top:12px;color:#4f5767;font-size:12px">
-    Not affiliated with Hisense, Toshiba, Sharp, NEC, YouTube or any app listed.
-    Use only with content you have the right to access.
+  <div class='wrap' style='margin-top:10px;color:#4f5767;font-size:11.5px'>
+    Not affiliated with Hisense, Toshiba, Sharp, NEC, YouTube or any app listed. Use only with content
+    you have the right to access.
   </div>
 </footer>
-
-<script>
-  // Install tabs
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  const select = (id) => {
-    tabs.forEach(t => {
-      const on = t.id === id;
-      t.setAttribute('aria-selected', String(on));
-      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-    });
-  };
-  tabs.forEach(t => t.addEventListener('click', () => select(t.id)));
-
-  // Copy buttons
-  document.querySelectorAll('[data-copy]').forEach(button => {
-    button.addEventListener('click', async () => {
-      const text = button.parentElement.querySelector('code').textContent;
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch {
-        const range = document.createRange();
-        range.selectNodeContents(button.parentElement.querySelector('code'));
-        const selection = window.getSelection();
-        selection.removeAllRanges(); selection.addRange(range);
-        document.execCommand && document.execCommand('copy');
-      }
-      const original = button.textContent;
-      button.textContent = 'Copied';
-      setTimeout(() => { button.textContent = original; }, 1400);
-    });
-  });
-</script>
 </body>
 </html>
