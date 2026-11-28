@@ -17,7 +17,7 @@ CORE_MODULES = (
     "__init__.py", "_qrcodegen.py", "autostart.py", "catalog.py",
     "client.py", "media.py", "native_api.py", "native_session.py",
     "pairing.py", "phone.py", "platform_support.py", "presets.py",
-    "protocol.py", "storage.py", "webui.py",
+    "probe.py", "protocol.py", "storage.py", "webui.py",
 )
 TOP_LEVEL = ("README.md", "LICENSE", "requirements.txt", "sidee.py",
              "start-windows.bat", "start-windows.ps1")

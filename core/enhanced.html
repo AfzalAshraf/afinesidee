@@ -490,7 +490,14 @@
         <select id="fCategory"></select></div>
     </div>
     <div class="field"><label>URL (opens on your computer)</label>
-      <input id="fUrl" type="text" placeholder="https://app.plex.tv or http://192.168.1.50:8080"></div>
+      <div style="display:flex;gap:8px">
+        <input id="fUrl" type="text" style="flex:1;min-width:0"
+               placeholder="https://fli.cx or http://192.168.1.50:8080">
+        <button class="btn sm" id="btnProbe" type="button"
+                data-tip="Read this site's own title and icon and fill in the fields">✨ Fetch name &amp; icon</button>
+      </div>
+      <p class="hint" style="margin-top:6px" id="probeHint">Paste any website and Sidee can fill in its real
+        name and icon for you. Optional — you can always type them yourself.</p></div>
     <div class="field"><label>TV-friendly URL (optional — used for the TV tile &amp; dashboard)</label>
       <input id="fTvUrl" type="text" placeholder="e.g. https://www.youtube.com/tv">
       <p class="hint" style="margin-top:6px">A TV remote is a D-pad, not a mouse. Normal desktop sites
@@ -763,6 +770,30 @@
       else toast(r.error || "Upload failed", "err");
     } catch (err) { toast(err.message, "err"); }
   });
+  // Pasting a bare URL is the common path: fill in name/icon automatically.
+  $("fUrl").addEventListener("paste", () => {
+    setTimeout(() => {
+      if (!$("fUrl").value.trim() || $("fName").value.trim()) return;
+      $("btnProbe").click();
+    }, 60);
+  });
+  $("btnProbe").onclick = async () => {
+    const url = $("fUrl").value.trim();
+    if (!url) return toast("Paste a URL first.", "err");
+    const btn = $("btnProbe"), label = btn.textContent;
+    btn.disabled = true; btn.textContent = "Looking…";
+    try {
+      const r = await post("/api/apps/probe", {url});
+      if (!r.ok) { toast(r.error || "Could not read that site — type the details yourself.", "err"); return; }
+      if (r.title && !$("fName").value.trim()) $("fName").value = r.title;
+      if (r.icon) { $("fIconUrl").value = r.icon; form.image = r.icon; }
+      $("probeHint").textContent = r.description
+        ? "“" + r.title + "” — " + r.description
+        : "Found “" + (r.title || url) + "”.";
+      toast("Filled in the name and icon ✓", "ok");
+    } catch (e) { toast(e.message, "err"); }
+    finally { btn.disabled = false; btn.textContent = label; }
+  };
   $("btnSaveApp").onclick = async () => {
     const payload = {name:$("fName").value.trim(), url:$("fUrl").value.trim(),
       tv_url:$("fTvUrl").value.trim(), remote:$("fRemote").value,

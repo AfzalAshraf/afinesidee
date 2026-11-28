@@ -327,8 +327,8 @@ class TestAutostart(IsolatedState):
                 ["/bin/true"])
 
 
-class TestHTTPEndpoints(IsolatedState):
-    """Exercise the real local dashboard server over HTTP."""
+class ServerCase(IsolatedState):
+    """Boots the real local dashboard server on a free port."""
 
     def setUp(self):
         super().setUp()
@@ -352,6 +352,11 @@ class TestHTTPEndpoints(IsolatedState):
 
     def post(self, path, data):
         return self.request(path, "POST", json.dumps(data))
+
+
+
+class TestHTTPEndpoints(ServerCase):
+    """Exercise the real local dashboard server over HTTP."""
 
     def test_root_is_the_redesigned_console_and_classic_still_exists(self):
         status, _, body = self.request("/")

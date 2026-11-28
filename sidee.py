@@ -17,7 +17,7 @@ import os
 import sys
 
 from core import client, presets, webui, native_session
-from core import storage, catalog, autostart
+from core import storage, catalog, autostart, probe
 
 
 def cmd_cli(a) -> int:
@@ -224,6 +224,10 @@ def self_test() -> int:
     assert qr_image("http://127.0.0.1/").startswith("data:image/svg+xml;base64,")
     # New modules import cleanly (also verifies no missing stdlib dependency).
     assert catalog.APPS and storage.TRUST_WARNING
+    # The URL probe must parse a page without any network access, so a broken
+    # release cannot ship a "Fetch name & icon" button that crashes.
+    info = probe.parse("<title>Sidee</title>", "https://sidee.example/")
+    assert info["title"] == "Sidee" and info["icon"].endswith("/favicon.ico")
     if sys.platform == "darwin":
         import tkinter
         assert tkinter.Tcl().eval("info patchlevel")

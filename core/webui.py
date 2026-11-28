@@ -39,7 +39,7 @@ import urllib.parse
 import webbrowser
 
 from . import client, presets, platform_support
-from . import storage, catalog, media, autostart
+from . import storage, catalog, media, autostart, probe
 from .pairing import PairingFlow
 from .phone import qr_image
 
@@ -516,6 +516,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             # ---- enhanced API ----
             elif path == "/api/apps/add":
                 self._json(self._apps_add(data, _server_port(self.server)))
+            elif path == "/api/apps/probe":
+                # Best-effort: look up the site's real name and icon so the
+                # user only has to paste a URL. Never fatal.
+                self._json(probe.probe(str(data.get("url", ""))))
             elif path == "/api/apps/update":
                 self._json({"ok": True, "apps": self._apps_update(data)})
             elif path == "/api/apps/delete":

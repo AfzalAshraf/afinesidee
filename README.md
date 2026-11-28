@@ -130,6 +130,15 @@ the new UI. In short:
 library, uploaded image, or an https icon URL), then Save. The trust warning is shown but the URL is
 never blocked. Click **Install on TV** on the new tile to make it a permanent launcher tile.
 
+**Any website in one paste**: paste a URL and click **✨ Fetch name & icon** — Sidee makes one small
+request to that address, reads its `<title>` and `<link rel="icon">`, and fills in the tile name and
+artwork for you (it also happens automatically when you paste into an empty name). Custom URLs are
+validated for *shape* only (http/https, no `javascript:`/`file:`/`data:`, no embedded credentials) —
+**no domain is blocked**, so sites like `https://fli.cx/` or `https://fmhy.net/video` work exactly
+like `https://app.plex.tv`. The probe is optional and best-effort: if the site is offline or slow
+(4-second limit) you just type the name yourself. Nothing about the page is stored anywhere except
+on your own machine.
+
 **TV-friendly URL** (optional, per app): a second address used *only* by the TV tile and the
 generated dashboard, while **Open ↗** on your computer/phone still uses the main URL. This solves
 desktop sites that open on a TV but cannot be clicked with a D-pad — e.g. main URL
@@ -324,6 +333,24 @@ which is served locally from your own machine and contains no third-party script
 
 > Note: `youtube.com/tv` may show a one-time activation/pairing code on first use; that is
 > YouTube's own TV interface, not Sidee. If your TV's browser cannot run it, use the native app.
+
+### Adding a streaming site (Flicx, FMHY, and friends)
+
+Sites like **`https://fli.cx/`** (Flicx) and **`https://fmhy.net/video`** (FMHY's movie/TV index)
+are ordinary web addresses, so they install like any other app:
+
+1. **My Apps → + Custom URL**, paste the address, press **✨ Fetch name & icon**, then **Save app**.
+2. Press **📲 Install on TV** on the new tile — that creates the permanent VIDAA launcher tile via
+   MQTT (it keeps working when this computer is off).
+3. Or import the ready-made bundle `my-tv-apps.json` via **Settings → Import file**, which already
+   contains these as tiles.
+
+Expect them to be marked **🖱 needs pointer**: both are desktop sites built around clicking posters
+and links, so a D-pad alone will not drive them. Reaching the *player* usually also depends on the
+site's video tech working inside the TV's browser, which varies by model. If a site does not respond
+to a remote, use your TV browser's pointer mode, or ask Sidee for a **Local Media** tile instead when
+you own the file. A tile is a bookmark: Sidee does not host, proxy, download or modify any content,
+and whether a given site is lawful to use is your decision for your own region.
 
 ### Duplicate tiles
 
