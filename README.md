@@ -56,6 +56,24 @@ TV", and "Install dashboard as one tile" as separate actions.
 
 ---
 
+## Install from the website
+
+`website/index.html` is a single-file, dependency-free install page (no build step, no CDN, no
+analytics). Open it locally by double-clicking the file, or serve the folder:
+
+```bash
+python3 -m http.server 8090 --directory website
+```
+
+It answers the three things a first-time user asks: what this is, how to install it per platform,
+and what to do when the TV or the launcher misbehaves. The download button points at the tagged
+source archive (`/archive/refs/tags/v1.0.0.zip`), which is everything needed to run — extract, then
+`start-windows.bat`. Deploying it anywhere static (Vercel, Netlify, GitHub Pages) needs no config.
+
+`tests/test_website.py` keeps it honest: balanced markup, resolving anchors, absolute download
+links, valid CSS colours, no tracking scripts, and the app/category counts must match
+`core/catalog.py`.
+
 ## Requirements
 
 - Windows 10/11, or macOS 15+ (Apple Silicon or Intel)
