@@ -108,5 +108,18 @@ class TestInstallSite(unittest.TestCase):
             self.assertNotIn(tracker, lowered)
 
 
+class TestPublishedCopy(unittest.TestCase):
+    """GitHub Pages serves docs/, so the published copy must not drift."""
+
+    def test_published_copy_matches_the_source(self):
+        source = PAGE.read_bytes()
+        published = ROOT / "docs" / "index.html"
+        self.assertTrue(published.is_file(), "run python3 tools/build_website.py")
+        self.assertEqual(published.read_bytes(), source)
+
+    def test_jekyll_is_disabled_so_files_are_served_verbatim(self):
+        self.assertTrue((ROOT / "docs" / ".nojekyll").is_file())
+
+
 if __name__ == "__main__":
     unittest.main()
